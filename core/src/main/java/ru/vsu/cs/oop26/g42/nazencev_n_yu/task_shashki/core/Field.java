@@ -37,8 +37,4 @@ public class Field {
         return board[0].length;
     }
 
-    public boolean isWin(int figure){
-
-
-    }
 }

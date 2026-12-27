@@ -2,6 +2,7 @@ package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.app;
 
 import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Field;
 import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Game;
+import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.InClassicWinRule;
 import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Player;
 
 import java.util.Scanner;
@@ -28,7 +29,7 @@ public class Main {
         name = scanner.nextLine();
         Player p2 = new Player( name, 2);
 
-        Game g = new Game(f, p1, p2);
+        Game g = new Game(f, new InClassicWinRule(),p1, p2);
 
         while (!g.isEndGame()){
             g.nextStep();
