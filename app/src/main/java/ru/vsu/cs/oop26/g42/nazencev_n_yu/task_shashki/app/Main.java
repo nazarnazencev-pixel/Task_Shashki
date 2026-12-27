@@ -1,12 +1,6 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.app;
 
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Color;
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Field;
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Game;
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.InClassicWinRule;
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Move;
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Piece;
-import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.Player;
+import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.*;
 
 import java.util.List;
 import java.util.Scanner;
@@ -27,6 +21,11 @@ public class Main {
             return;
         }
         Player p2 = new Player(name.isEmpty() ? "Black" : name, Color.BLACK);
+
+        PlayerStrategyFactory[] factories = new PlayerStrategyFactory[]{
+                ConsoleStrategy.FACTORY,
+                RandomStrategy.FACTORY
+        }
 
         Field f = new Field(8);
         Game g = new Game(f, new InClassicWinRule(), p1, p2);

@@ -4,9 +4,12 @@ public class Player {
     private final String name;
     private final Color color;
 
-    public Player(String name, Color color) {
+    private final PlayerStrategy strategy;
+
+    public Player(String name, Color color, PlayerStrategy strategy) {
         this.name = name;
         this.color = color;
+        this.strategy = strategy;
     }
 
     public Color getColor() {
@@ -15,5 +18,9 @@ public class Player {
 
     public String getName() {
         return name;
+    }
+
+    public PlayerStrategy getStrategy() {
+        return strategy;
     }
 }
