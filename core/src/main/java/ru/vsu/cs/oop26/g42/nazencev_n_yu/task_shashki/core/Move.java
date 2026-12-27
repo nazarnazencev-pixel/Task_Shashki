@@ -21,6 +21,10 @@ public record Move(List<Position> path, List<Position> captured) {
     @Override
     public String toString() {
         String separator = captured.isEmpty() ? "-" : ":";
-        return path.stream().map(Position::toString).collect(Collectors.joining(separator));
+        return path.stream().map(Move::cell).collect(Collectors.joining(separator));
+    }
+
+    private static String cell(Position p) {
+        return "" + (char) ('a' + p.col()) + (p.row() + 1);
     }
 }

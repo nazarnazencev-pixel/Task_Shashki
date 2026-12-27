@@ -7,7 +7,6 @@ public class RandomPlayerStrategyFactory implements PlayerStrategyFactory{
         return new RandomStrategy();
     }
 
-    @Override
     public String getName(){
         return "Случайная стратегия";
     }

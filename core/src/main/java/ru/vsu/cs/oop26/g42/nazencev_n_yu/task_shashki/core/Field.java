@@ -30,11 +30,11 @@ public class Field {
     }
 
     public int getWidth(){
-        return board.length;
+        return board[0].length;
     }
 
     public int getHeight(){
-        return board[0].length;
+        return board.length;
     }
 
 }
