@@ -26,8 +26,11 @@ public class Game {
     }
 
     public Player getWinner(){
-
-
+        for (Player p : players){
+            if(field.isWin(p.getFigure())){
+                return  p;
+            }
+        }
+        return  null;
     }
-
 }

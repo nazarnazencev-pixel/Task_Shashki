@@ -36,4 +36,9 @@ public class Field {
     public int getHeightSize(){
         return board[0].length;
     }
+
+    public boolean isWin(int figure){
+
+
+    }
 }
