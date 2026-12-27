@@ -1,8 +1,8 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
 public class Player {
-    private String name;
-    private int figure;
+    private final String name;
+    private final int figure;
 
     public Player(String name, int figure) {
         this.name = name;
@@ -15,13 +15,5 @@ public class Player {
 
     public String getName() {
         return new String(name);
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Player(int figure) {
-        this.figure = figure;
     }
 }

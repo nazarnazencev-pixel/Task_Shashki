@@ -1,9 +1,12 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
 public class Field {
-    private int[][] board;
+    private final int[][] board;
 
     public Field (int size){
+        if ( size <= 0){
+            throw new IllegalArgumentException("Поле такого размера не может сущестовать");
+        }
         board = new int[size][size];
     }
 
