@@ -1,21 +1,21 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
 public class Field {
-    private final int[][] board;
+    private final Piece[][] board;
 
     public Field (int size){
         if ( size <= 0){
             throw new IllegalArgumentException("Поле такого размера не может сущестовать");
         }
-        board = new int[size][size];
+        board = new Piece[size][size];
     }
 
-    public void setFigure(int r, int c, int figure){
+    public void setFigure(int r, int c, Piece figure){
         checkPos(r,c);
         board[r][c] =  figure;
     }
 
-    public int getFigure (int r, int c, int figure){
+    public Piece getFigure (int r, int c){
         checkPos(r,c);
         return board[r][c];
     }
@@ -29,11 +29,11 @@ public class Field {
         }
     }
 
-    public int getWeightSize(){
+    public int getWidth(){
         return board.length;
     }
 
-    public int getHeightSize(){
+    public int getHeight(){
         return board[0].length;
     }
 

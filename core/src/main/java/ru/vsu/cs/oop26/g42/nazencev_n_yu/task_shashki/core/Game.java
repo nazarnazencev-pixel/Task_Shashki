@@ -1,6 +1,6 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
-import java.util.*;
+import java.util.List;
 
 public class Game {
 
@@ -12,28 +12,38 @@ public class Game {
 
     private int steps = 0;
 
-    public Game(Field field, Winrule wr,  Player p1, Player p2){
+    public Game(Field field, Winrule wr, Player p1, Player p2) {
         this.field = field;
-        players = new ArrayList<>();
-        players.add(p1);
-        players.add(p2);
         this.wr = wr;
+        players = List.of(p1, p2);
+        wr.setUp(field);
     }
 
-    public void nextStep (){
-
+    public Player getCurrentPlayer() {
+        return players.get(steps % 2);
     }
 
-    public boolean isEndGame(){
-        return getWinner() != null || steps >= field.getWeightSize() * field.getHeightSize();
+    public List<Move> getMoves() {
+        return wr.getMoves(field, getCurrentPlayer().getColor());
     }
 
-    public Player getWinner(){
-        for (Player p : players){
-            if(wr.isWin(field , p.getFigure())){
-                return  p;
-            }
+    public void nextStep(Move move) {
+        if (isEndGame()) {
+            throw new IllegalStateException("Игра уже закончена");
         }
-        return  null;
+        if (!getMoves().contains(move)) {
+            throw new IllegalArgumentException("Недопустимый ход: " + move);
+        }
+        wr.makeMove(field, move);
+        steps++;
+    }
+
+    public boolean isEndGame() {
+        return getWinner() != null || wr.isDraw();
+    }
+
+    public Player getWinner() {
+        Player previous = players.get((steps + 1) % 2);
+        return wr.isWin(field, previous.getColor()) ? previous : null;
     }
 }
