@@ -2,17 +2,17 @@ package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
 public class Player {
     private final String name;
-    private final Color color;
+    private final int color;
 
     private final PlayerStrategy strategy;
 
-    public Player(String name, Color color, PlayerStrategy strategy) {
+    public Player(String name, int color, PlayerStrategy strategy) {
         this.name = name;
         this.color = color;
         this.strategy = strategy;
     }
 
-    public Color getColor() {
+    public int getColor() {
         return color;
     }
 

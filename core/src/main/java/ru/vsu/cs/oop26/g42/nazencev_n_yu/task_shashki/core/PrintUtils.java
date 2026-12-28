@@ -25,11 +25,11 @@ public class PrintUtils {
             System.out.print((r + 1) + " |");
 
             for (int c = 0; c < width; c++) {
-                Piece piece = f.getFigure(r, c);
+                Figure figure = f.getFigure(r, c);
 
                 char symbol;
-                if (piece != null) {
-                    symbol = piece.symbol();
+                if (figure != null) {
+                    symbol = figure.symbol();
                 } else {
                     symbol = (r + c) % 2 == 0 ? '.' : ' ';
                 }

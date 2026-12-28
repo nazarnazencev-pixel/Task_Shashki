@@ -1,42 +1,32 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
+import java.util.List;
 import java.util.Random;
-import static com.sun.beans.introspect.PropertyInfo.Name.bound;
 
-
-public class RandomStrategy implements PlayerStrategy{
+public class RandomStrategy implements PlayerStrategy {
 
     public static final PlayerStrategyFactory FACTORY = new PlayerStrategyFactory() {
         @Override
         public PlayerStrategy create() {
-            return null;
+            return new RandomStrategy();
         }
 
         @Override
-        public String getName(){
-            return null;
+        public String getName() {
+            return "Sluchainaya strategiya";
         }
-    }
+    };
 
     private static final Random rnd = new Random();
 
+    private final Winrule rule = new InClassicWinRule();
+
     @Override
-    public Position makeTurn() {
-        @Override
-        public Position makeTurn(Field field, ) {
-            int n = rnd.nextInt(bound: field.getWidth() * field.getHeight());
-            while (true) {
-                for (int r = 0; r < field.getHeight(); r++) {
-                    for (int c = 0; c < field.getWidth(); c++) {
-                        if (field.getSign(r, c) == 0) {
-                            if (n <= 0) {
-                                return new Position(r, c);
-                            }
-                            n--;
-                        }
-                    }
-                }
-            }
+    public Position[] makeTurn(Field field, Figure figure) {
+        List<Move> moves = rule.getMoves(field, figure.getColor());
+        if (moves.isEmpty()) {
+            return null;
         }
+        return moves.get(rnd.nextInt(moves.size())).path().toArray(new Position[0]);
     }
 }

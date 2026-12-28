@@ -17,4 +17,23 @@ public class Position {
     public int col() {
         return col;
     }
+
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof Position)) {
+            return false;
+        }
+        Position p = (Position) other;
+        return row == p.row && col == p.col;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * row + col;
+    }
+
+    @Override
+    public String toString() {
+        return "" + (char) ('a' + col) + (row + 1);
+    }
 }

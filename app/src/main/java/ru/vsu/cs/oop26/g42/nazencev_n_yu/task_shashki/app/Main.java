@@ -2,65 +2,50 @@ package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.app;
 
 import ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core.*;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-
-        System.out.println("Name White Player: - ");
-        String name = readLine(scanner);
-        if (name == null) {
-            return;
-        }
-        Player p1 = new Player(name.isEmpty() ? "White" : name,     Color.WHITE);
-        System.out.print("Name Black Player: - ");
-        name = readLine(scanner);
-        if (name == null) {
-            return;
-        }
-        Player p2 = new Player(name.isEmpty() ? "Black" : name, Color.BLACK);
-
         PlayerStrategyFactory[] factories = new PlayerStrategyFactory[]{
                 ConsoleStrategy.FACTORY,
                 RandomStrategy.FACTORY
+        };
+
+        Player white = createPlayer("White", Figure.WHITE, factories);
+        if (white == null) {
+            return;
+        }
+        Player black = createPlayer("Black", Figure.BLACK, factories);
+        if (black == null) {
+            return;
         }
 
-        Field f = new Field(8);
-        Game g = new Game(f, new InClassicWinRule(), p1, p2);
+        List<Player> players = new ArrayList<>();
+        players.add(white);
+        players.add(black);
+
+        Game game = new Game(new Field(8), players);
 
         System.out.println("w, b - shashki; W, B - damki.");
-        System.out.println("Xod: c3-d4, Vzyatie: c3:e5. Command: xods, vixods.");
+        System.out.println("Xod: c3-d4, Vzyatie: c3:e5. Command: xodi, vixod.");
 
-        while (!g.isEndGame()) {
-            printBoard(f);
-            Player player = g.getCurrentPlayer();
-            String color = player.getColor() == Color.WHITE ? "White" : "Black";
-            System.out.print("xod  " + player.getName() + " (" + color + "): ");
+        while (!game.gameOver()) {
+            game.printField();
+            Player player = game.getCurrentPlayer();
+            String color = player.getColor() == Figure.WHITE ? "White" : "Black";
+            System.out.println("Xodit " + player.getName() + " (" + color + ")");
 
-            String input = readLine(scanner);
-            if (input == null || input.equalsIgnoreCase("vixod") || input.equalsIgnoreCase("exit")) {
+            Move move = game.nextStep();
+            if (move == null) {
                 System.out.println("Game is prervana");
                 return;
             }
-            List<Move> moves = g.getMoves();
-            if (input.equalsIgnoreCase("pridumanie xodi") || input.equalsIgnoreCase("help")) {
-                System.out.println("Xodi: " + moves);
-                continue;
-            }
-            List<Move> found = findMoves(moves, input);
-            if (found.size() == 1) {
-                g.nextStep(found.get(0));
-            } else if (found.isEmpty()) {
-                System.out.println("Nelzya xodi tak: " + moves);
-            } else {
-                System.out.println("Ves put: " + found);
-            }
+            System.out.println("Sdelan xod: " + move);
         }
 
-        printBoard(f);
-        Player winner = g.getWinner();
+        game.printField();
+        Player winner = game.getWinner();
         if (winner == null) {
             System.out.println("Game over, no one win");
         } else {
@@ -68,74 +53,28 @@ public class Main {
         }
     }
 
-    private static List<Move> findMoves(List<Move> moves, String input) {
-        String text = input.toLowerCase().replaceAll("[\\s:-]+", " ");
-        List<Move> exact = moves.stream()
-                .filter(m -> m.toString().replaceAll("[:-]", " ").equals(text))
-                .toList();
-        if (!exact.isEmpty()) {
-            return exact;
-        }
-        return moves.stream()
-                .filter(m -> (m.from() + " " + m.to()).equals(text))
-                .toList();
-    }
-
-    private static String readLine(Scanner scanner) {
-        return scanner.hasNextLine() ? scanner.nextLine().trim() : null;
-    }
-
-
-    private static void printBoard(Field f) {
-        int width = f.getWidth();
-        int height = f.getHeight();
-
-        System.out.println();
-        System.out.print("    ");
-
-        for (int c = 0; c < width; c++) {
-            System.out.print((char) ('a' + c) + "   ");
+    private static Player createPlayer(String defaultName, int color, PlayerStrategyFactory[] factories) {
+        System.out.print("Name " + defaultName + " Player: - ");
+        String name = ConsoleStrategy.readLine();
+        if (name == null) {
+            return null;
         }
 
-        System.out.println();
-
-        System.out.print("  +");
-        for (int c = 0; c < width; c++) {
-            System.out.print("---+");
+        for (int i = 0; i < factories.length; i++) {
+            System.out.println((i + 1) + " - " + factories[i].getName());
         }
-        System.out.println();
-
-        for (int r = height - 1; r >= 0; r--) {
-            System.out.print((r + 1) + " |");
-
-            for (int c = 0; c < width; c++) {
-                Piece piece = f.getFigure(r, c);
-
-                char symbol;
-                if (piece != null) {
-                    symbol = piece.symbol();
-                } else {
-                    symbol = (r + c) % 2 == 0 ? '.' : ' ';
+        while (true) {
+            System.out.print("Strategiya: ");
+            String input = ConsoleStrategy.readLine();
+            if (input == null) {
+                return null;
+            }
+            for (int i = 0; i < factories.length; i++) {
+                if (input.equals(String.valueOf(i + 1))) {
+                    return new Player(name.isEmpty() ? defaultName : name, color, factories[i].create());
                 }
-
-                System.out.print(" " + symbol + " |");
             }
-
-            System.out.println(" " + (r + 1));
-
-            System.out.print("  +");
-            for (int c = 0; c < width; c++) {
-                System.out.print("---+");
-            }
-            System.out.println();
+            System.out.println("Vvedite nomer strategii");
         }
-
-        System.out.print("    ");
-        for (int c = 0; c < width; c++) {
-            System.out.print((char) ('a' + c) + "   ");
-        }
-
-        System.out.println("\n");
     }
-
 }

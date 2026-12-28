@@ -6,11 +6,11 @@ public interface Winrule {
 
     void setUp(Field f);
 
-    List<Move> getMoves(Field f, Color color);
+    List<Move> getMoves(Field f, int color);
 
     void makeMove(Field f, Move move);
 
-    boolean isWin(Field f, Color color);
+    boolean isWin(Field f, int color);
 
-    boolean isDraw();
+    boolean isDraw(Field f, int color);
 }
