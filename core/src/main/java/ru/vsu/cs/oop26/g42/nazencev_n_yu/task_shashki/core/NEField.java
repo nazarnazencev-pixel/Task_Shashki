@@ -11,14 +11,18 @@ public interface NEField {
         throw new UnsupportedOperationException("Стратегия не может менять поле");
     }
 
-    default boolean isMine (int r, int c, Figure me){
-        Figure figure = getFigure(r,c);
-        return figure != null && figure.getColor() == me.getColor();
+    default int getMyColor() {
+        throw new UnsupportedOperationException("У этого поля нет своего игрока");
     }
 
-    default boolean isOpponent (int r, int c, Figure me){
+    default boolean isMine (int r, int c){
         Figure figure = getFigure(r,c);
-        return figure != null && figure.getColor() != me.getColor();
+        return figure != null && figure.getColor() == getMyColor();
+    }
+
+    default boolean isOpponent (int r, int c){
+        Figure figure = getFigure(r,c);
+        return figure != null && figure.getColor() != getMyColor();
     }
 
     default boolean isEmpty (int r, int c){

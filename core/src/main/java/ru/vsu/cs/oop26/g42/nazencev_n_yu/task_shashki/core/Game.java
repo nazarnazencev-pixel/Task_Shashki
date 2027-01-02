@@ -54,12 +54,16 @@ public class Game {
             if (real == null) {
                 return null;
             }
-            // отдаем копию, чтобы настоящую шашку нельзя было изменить
             Figure copy = new Figure(real.getColor());
             if (real.isKing()) {
                 copy.makeKing();
             }
             return copy;
+        }
+
+        @Override
+        public int getMyColor() {
+            return figure.getColor();
         }
 
         @Override
@@ -72,7 +76,6 @@ public class Game {
             return figure.getColor() == Figure.BLACK;
         }
 
-        // переводит координаты и туда, и обратно: поворот на 180 градусов
         private Position convert(Position p){
             if (!isFlipped()) {
                 return  new Position(p.row(), p.col());
@@ -102,7 +105,7 @@ public class Game {
         }
         Player player = getCurrentPlayer();
         FieldWrapper wrapper = new FieldWrapper(field, new Figure(player.getColor()));
-        Position[] path = player.getStrategy().makeTurn(wrapper, new Figure(player.getColor()));
+        Position[] path = player.getStrategy().makeTurn(wrapper);
         if (path == null) {
             return null;
         }
@@ -127,7 +130,6 @@ public class Game {
                 return player;
             }
         }
-        // кому нечем ходить, тот проиграл
         if (rule.getMoves(field, getCurrentPlayer().getColor()).isEmpty()) {
             return players.get((steps + 1) % 2);
         }
@@ -140,13 +142,11 @@ public class Game {
         PrintUtils.printField(wrapper, isSwapColors());
     }
 
-    // ход в координатах того, кто сейчас смотрит на доску
     public Move viewMove(Move move) {
         FieldWrapper wrapper = new FieldWrapper(field, new Figure(getViewer().getColor()));
         return new Move(wrapper.convert(move.path()), wrapper.convert(move.captured()));
     }
 
-    // каким цветом показывать шашки игрока на экране
     public int getShownColor(Player player) {
         if (!isSwapColors()) {
             return player.getColor();
@@ -154,7 +154,6 @@ public class Game {
         return player.getColor() == Figure.WHITE ? Figure.BLACK : Figure.WHITE;
     }
 
-    // доска поворачивается к человеку: в ход случайной стратегии она не крутится
     private Player getViewer() {
         Player current = getCurrentPlayer();
         if (current.getStrategy() instanceof ConsoleStrategy) {
