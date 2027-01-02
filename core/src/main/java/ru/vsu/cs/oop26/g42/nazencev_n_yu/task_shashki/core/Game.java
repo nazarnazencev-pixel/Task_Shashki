@@ -59,6 +59,18 @@ public class Game {
                return Sign.OPPONENT;
            }
         }
+
+
+        private Position convert(Position p){
+            if( /*условие*/ ){
+                return  new Position(p.row(), p.col());
+            }
+            else {
+                field.getHeight() -p.row() - 1;
+                field.getWidth() - p.col() -1;
+            }
+
+        }
     }
 
     public Player getCurrentPlayer() {
@@ -70,7 +82,9 @@ public class Game {
             throw new IllegalStateException("Игра уже закончена");
         }
         Player player = getCurrentPlayer();
-        Position[] path = player.getStrategy().makeTurn(new FieldWrapper(field), player.getColor()), new Figure(player.getColor()));
+        FieldWrapper wrapper = new FieldWrapper(field, player.getColor())
+        Position[] path = player.getStrategy().makeTurn(wrapper), new Figure(player.getColor()));
+        path =wrapper.convert(path)
         if (path == null) {
             return null;
         }
