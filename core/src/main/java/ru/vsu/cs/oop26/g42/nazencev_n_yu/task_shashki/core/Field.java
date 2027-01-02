@@ -1,6 +1,6 @@
 package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
-public class Field {
+public class Field implements NEField {
     private final Figure[][] board;
 
     public Field(int size) {

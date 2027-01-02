@@ -6,6 +6,8 @@ public class Player {
 
     private final PlayerStrategy strategy;
 
+    private boolean alwaysWhite;
+
     public Player(String name, int color, PlayerStrategy strategy) {
         this.name = name;
         this.color = color;
@@ -22,5 +24,13 @@ public class Player {
 
     public PlayerStrategy getStrategy() {
         return strategy;
+    }
+
+    public boolean isAlwaysWhite() {
+        return alwaysWhite;
+    }
+
+    public void setAlwaysWhite(boolean alwaysWhite) {
+        this.alwaysWhite = alwaysWhite;
     }
 }

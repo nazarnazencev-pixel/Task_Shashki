@@ -27,7 +27,7 @@ public class ConsoleStrategy implements PlayerStrategy {
     }
 
     @Override
-    public Position[] makeTurn(NEField field) {
+    public Position[] makeTurn(NEField field, Figure figure) {
         List<Move> moves = rule.getMoves(field, figure.getColor());
         while (true) {
             System.out.print("Vash xod: ");

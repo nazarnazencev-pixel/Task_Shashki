@@ -25,11 +25,11 @@ public class Game {
 
     private static class FieldWrapper implements NEField{
 
-        private final Field field;
+        private final NEField field;
 
         private final Figure figure;
 
-        public FieldWrapper(Field field, Figure figure) {
+        public FieldWrapper(NEField field, Figure figure) {
             this.field = field;
             this.figure = figure;
         }
@@ -49,27 +49,46 @@ public class Game {
             if(!field.isInside(r,c) ){
                 return null;
             }
-           Figure s = field.getFigure(r, c);
-           if (s == figure){
-               return Sign.MINE;
-           }else if (s == 0){
-               return Sign.EMPTY;
-           }
-           else {
-               return Sign.OPPONENT;
-           }
+            Position p = convert(new Position(r, c));
+            Figure real = field.getFigure(p.row(), p.col());
+            if (real == null) {
+                return null;
+            }
+            // отдаем копию, чтобы настоящую шашку нельзя было изменить
+            Figure copy = new Figure(real.getColor());
+            if (real.isKing()) {
+                copy.makeKing();
+            }
+            return copy;
         }
 
+        @Override
+        public int getForward(int color) {
+            int forward = field.getForward(color);
+            return isFlipped() ? -forward : forward;
+        }
 
+        private boolean isFlipped() {
+            return figure.getColor() == Figure.BLACK;
+        }
+
+        // переводит координаты и туда, и обратно: поворот на 180 градусов
         private Position convert(Position p){
-            if( /*условие*/ ){
+            if (!isFlipped()) {
                 return  new Position(p.row(), p.col());
             }
             else {
-                field.getHeight() -p.row() - 1;
-                field.getWidth() - p.col() -1;
+                return new Position(field.getHeight() - p.row() - 1,
+                        field.getWidth() - p.col() - 1);
             }
+        }
 
+        private List<Position> convert(List<Position> path) {
+            List<Position> result = new ArrayList<>();
+            for (Position p : path) {
+                result.add(convert(p));
+            }
+            return result;
         }
     }
 
@@ -82,14 +101,14 @@ public class Game {
             throw new IllegalStateException("Игра уже закончена");
         }
         Player player = getCurrentPlayer();
-        FieldWrapper wrapper = new FieldWrapper(field, player.getColor())
-        Position[] path = player.getStrategy().makeTurn(wrapper), new Figure(player.getColor()));
-        path =wrapper.convert(path)
+        FieldWrapper wrapper = new FieldWrapper(field, new Figure(player.getColor()));
+        Position[] path = player.getStrategy().makeTurn(wrapper, new Figure(player.getColor()));
         if (path == null) {
             return null;
         }
+        List<Position> realPath = wrapper.convert(Arrays.asList(path));
         for (Move move : rule.getMoves(field, player.getColor())) {
-            if (move.path().equals(Arrays.asList(path))) {
+            if (move.path().equals(realPath)) {
                 rule.makeMove(field, move);
                 steps++;
                 return move;
@@ -108,10 +127,45 @@ public class Game {
                 return player;
             }
         }
+        // кому нечем ходить, тот проиграл
+        if (rule.getMoves(field, getCurrentPlayer().getColor()).isEmpty()) {
+            return players.get((steps + 1) % 2);
+        }
         return null;
     }
 
     public void printField() {
-        PrintUtils.printField(field);
+        Player viewer = getViewer();
+        FieldWrapper wrapper = new FieldWrapper(field, new Figure(viewer.getColor()));
+        PrintUtils.printField(wrapper, isSwapColors());
+    }
+
+    // ход в координатах того, кто сейчас смотрит на доску
+    public Move viewMove(Move move) {
+        FieldWrapper wrapper = new FieldWrapper(field, new Figure(getViewer().getColor()));
+        return new Move(wrapper.convert(move.path()), wrapper.convert(move.captured()));
+    }
+
+    // каким цветом показывать шашки игрока на экране
+    public int getShownColor(Player player) {
+        if (!isSwapColors()) {
+            return player.getColor();
+        }
+        return player.getColor() == Figure.WHITE ? Figure.BLACK : Figure.WHITE;
+    }
+
+    // доска поворачивается к человеку: в ход случайной стратегии она не крутится
+    private Player getViewer() {
+        Player current = getCurrentPlayer();
+        if (current.getStrategy() instanceof ConsoleStrategy) {
+            return current;
+        }
+        Player other = players.get((steps + 1) % 2);
+        return other.getStrategy() instanceof ConsoleStrategy ? other : players.get(0);
+    }
+
+    private boolean isSwapColors() {
+        Player viewer = getViewer();
+        return viewer.isAlwaysWhite() && viewer.getColor() == Figure.BLACK;
     }
 }

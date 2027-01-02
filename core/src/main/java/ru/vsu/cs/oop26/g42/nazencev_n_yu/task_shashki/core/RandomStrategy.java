@@ -22,7 +22,7 @@ public class RandomStrategy implements PlayerStrategy {
     private final Winrule rule = new InClassicWinRule();
 
     @Override
-    public Position[] makeTurn(Field field) {
+    public Position[] makeTurn(NEField field, Figure figure) {
         List<Move> moves = rule.getMoves(field, figure.getColor());
         if (moves.isEmpty()) {
             return null;

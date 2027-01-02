@@ -3,6 +3,10 @@ package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 public class PrintUtils {
 
     public static void printField(NEField f) {
+        printField(f, false);
+    }
+
+    public static void printField(NEField f, boolean swapColors) {
         int width = f.getWidth();
         int height = f.getHeight();
 
@@ -30,6 +34,13 @@ public class PrintUtils {
                 char symbol;
                 if (figure != null) {
                     symbol = figure.symbol();
+                    if (swapColors) {
+                        Figure swapped = new Figure(figure.getColor() == Figure.WHITE ? Figure.BLACK : Figure.WHITE);
+                        if (figure.isKing()) {
+                            swapped.makeKing();
+                        }
+                        symbol = swapped.symbol();
+                    }
                 } else {
                     symbol = (r + c) % 2 == 0 ? '.' : ' ';
                 }

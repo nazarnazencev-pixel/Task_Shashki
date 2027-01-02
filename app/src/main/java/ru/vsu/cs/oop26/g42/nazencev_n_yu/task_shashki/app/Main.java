@@ -12,11 +12,11 @@ public class Main {
                 RandomStrategy.FACTORY
         };
 
-        Player white = createPlayer("White", Figure.WHITE, factories);
+        Player white = createPlayer("Player 1", Figure.WHITE, factories);
         if (white == null) {
             return;
         }
-        Player black = createPlayer("Black", Figure.BLACK, factories);
+        Player black = createPlayer("Player 2", Figure.BLACK, factories);
         if (black == null) {
             return;
         }
@@ -33,7 +33,7 @@ public class Main {
         while (!game.gameOver()) {
             game.printField();
             Player player = game.getCurrentPlayer();
-            String color = player.getColor() == Figure.WHITE ? "White" : "Black";
+            String color = game.getShownColor(player) == Figure.WHITE ? "White" : "Black";
             System.out.println("Xodit " + player.getName() + " (" + color + ")");
 
             Move move = game.nextStep();
@@ -41,7 +41,7 @@ public class Main {
                 System.out.println("Game is prervana");
                 return;
             }
-            System.out.println("Sdelan xod: " + move);
+            System.out.println("Sdelan xod: " + game.viewMove(move));
         }
 
         game.printField();
@@ -54,7 +54,7 @@ public class Main {
     }
 
     private static Player createPlayer(String defaultName, int color, PlayerStrategyFactory[] factories) {
-        System.out.print("Name " + defaultName + " Player: - ");
+        System.out.print("Name " + defaultName + ": - ");
         String name = ConsoleStrategy.readLine();
         if (name == null) {
             return null;
@@ -71,7 +71,16 @@ public class Main {
             }
             for (int i = 0; i < factories.length; i++) {
                 if (input.equals(String.valueOf(i + 1))) {
-                    return new Player(name.isEmpty() ? defaultName : name, color, factories[i].create());
+                    Player player = new Player(name.isEmpty() ? defaultName : name, color, factories[i].create());
+                    if (factories[i] == ConsoleStrategy.FACTORY) {
+                        System.out.print("Vsegda igrat belymi? (da/net): ");
+                        String answer = ConsoleStrategy.readLine();
+                        if (answer == null) {
+                            return null;
+                        }
+                        player.setAlwaysWhite(answer.equalsIgnoreCase("da"));
+                    }
+                    return player;
                 }
             }
             System.out.println("Vvedite nomer strategii");

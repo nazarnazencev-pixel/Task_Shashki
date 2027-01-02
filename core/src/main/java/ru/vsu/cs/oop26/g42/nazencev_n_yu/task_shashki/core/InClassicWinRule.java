@@ -85,6 +85,9 @@ public class InClassicWinRule implements Winrule {
 
     private void addQuietMoves(NEField f, Position from, Figure figure, List<Move> result) {
         for (int[] d : DIRECTIONS) {
+            if (!figure.isKing() && d[0] != f.getForward(figure.getColor())) {
+                continue;
+            }
             int r = from.row() + d[0];
             int c = from.col() + d[1];
             while (f.isInside(r, c) && f.getFigure(r, c) == null) {
@@ -159,6 +162,6 @@ public class InClassicWinRule implements Winrule {
     }
 
     private static int lastRow(NEField f, int color) {
-        return color == Figure.WHITE ? f.getHeight() - 1 : 0;
+        return f.getForward(color) > 0 ? f.getHeight() - 1 : 0;
     }
 }
