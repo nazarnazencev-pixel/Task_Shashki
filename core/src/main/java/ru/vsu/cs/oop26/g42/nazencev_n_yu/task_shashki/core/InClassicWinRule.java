@@ -10,7 +10,7 @@ public class InClassicWinRule implements Winrule {
     private static final int[][] DIRECTIONS = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
 
     @Override
-    public void setUp(Field f) {
+    public void setUp(NEField f) {
         if (f.getWidth() != SIZE || f.getHeight() != SIZE) {
             throw new IllegalArgumentException("Для шашек нужна доска 8x8");
         }
@@ -29,7 +29,7 @@ public class InClassicWinRule implements Winrule {
     }
 
     @Override
-    public List<Move> getMoves(Field f, int color) {
+    public List<Move> getMoves(NEField f, int color) {
         List<Move> captures = new ArrayList<>();
         List<Move> quiet = new ArrayList<>();
         for (int r = 0; r < f.getHeight(); r++) {
@@ -50,7 +50,7 @@ public class InClassicWinRule implements Winrule {
     }
 
     @Override
-    public void makeMove(Field f, Move move) {
+    public void makeMove(NEField f, Move move) {
         Figure figure = f.getFigure(move.from().row(), move.from().col());
 
         f.setFigure(move.from().row(), move.from().col(), null);
@@ -66,7 +66,7 @@ public class InClassicWinRule implements Winrule {
     }
 
     @Override
-    public boolean isWin(Field f, int color) {
+    public boolean isWin(NEField f, int color) {
         for (int r = 0; r < f.getHeight(); r++) {
             for (int c = 0; c < f.getWidth(); c++) {
                 Figure figure = f.getFigure(r, c);
@@ -79,11 +79,11 @@ public class InClassicWinRule implements Winrule {
     }
 
     @Override
-    public boolean isDraw(Field f, int color) {
+    public boolean isDraw(NEField f, int color) {
         return !isWin(f, Figure.WHITE) && !isWin(f, Figure.BLACK) && getMoves(f, color).isEmpty();
     }
 
-    private void addQuietMoves(Field f, Position from, Figure figure, List<Move> result) {
+    private void addQuietMoves(NEField f, Position from, Figure figure, List<Move> result) {
         for (int[] d : DIRECTIONS) {
             int r = from.row() + d[0];
             int c = from.col() + d[1];
@@ -101,7 +101,7 @@ public class InClassicWinRule implements Winrule {
         }
     }
 
-    private List<Move> findCaptures(Field f, Position start, Position current, int color, boolean king,
+    private List<Move> findCaptures(NEField f, Position start, Position current, int color, boolean king,
                                     List<Position> path, List<Position> captured) {
         List<Move> result = new ArrayList<>();
         for (int[] d : DIRECTIONS) {
@@ -153,12 +153,12 @@ public class InClassicWinRule implements Winrule {
         return copy;
     }
 
-    private static boolean isFree(Field f, Position start, int r, int c) {
+    private static boolean isFree(NEField f, Position start, int r, int c) {
         return f.isInside(r, c)
                 && (f.getFigure(r, c) == null || (r == start.row() && c == start.col()));
     }
 
-    private static int lastRow(Field f, int color) {
+    private static int lastRow(NEField f, int color) {
         return color == Figure.WHITE ? f.getHeight() - 1 : 0;
     }
 }

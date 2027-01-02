@@ -2,5 +2,5 @@ package ru.vsu.cs.oop26.g42.nazencev_n_yu.task_shashki.core;
 
 public interface PlayerStrategy {
 
-    Position[] makeTurn(Field field, Figure figure);
+    Position[] makeTurn(Field field);
 }

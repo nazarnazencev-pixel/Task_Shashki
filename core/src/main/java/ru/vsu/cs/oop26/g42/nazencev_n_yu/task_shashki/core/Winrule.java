@@ -4,13 +4,13 @@ import java.util.List;
 
 public interface Winrule {
 
-    void setUp(Field f);
+    void setUp(NEField f);
 
-    List<Move> getMoves(Field f, int color);
+    List<Move> getMoves(NEField f, int color);
 
-    void makeMove(Field f, Move move);
+    void makeMove(NEField f, Move move);
 
-    boolean isWin(Field f, int color);
+    boolean isWin(NEField f, int color);
 
-    boolean isDraw(Field f, int color);
+    boolean isDraw(NEField f, int color);
 }

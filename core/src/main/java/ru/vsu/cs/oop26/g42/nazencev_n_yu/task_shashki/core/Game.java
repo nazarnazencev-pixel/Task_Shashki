@@ -6,13 +6,13 @@ import java.util.List;
 
 public class Game {
 
-    private final Field field;
+    private final NEField field;
     private final List<Player> players;
     private final Winrule rule = new InClassicWinRule();
 
     private int steps = 0;
 
-    public Game(Field field, List<Player> players) {
+    public Game(NEField field, List<Player> players) {
         if (players.size() != 2
                 || players.get(0).getColor() != Figure.WHITE
                 || players.get(1).getColor() != Figure.BLACK) {
@@ -21,6 +21,44 @@ public class Game {
         this.field = field;
         this.players = new ArrayList<>(players);
         rule.setUp(field);
+    }
+
+    private static class FieldWrapper implements NEField{
+
+        private final Field field;
+
+        private final Figure figure;
+
+        public FieldWrapper(Field field, Figure figure) {
+            this.field = field;
+            this.figure = figure;
+        }
+
+        @Override
+        public int getWidth() {
+            return field.getWidth();
+        }
+
+        @Override
+        public int getHeight() {
+            return field.getHeight();
+        }
+
+        @Override
+        public Figure getFigure(int r, int c) {
+            if(!field.isInside(r,c) ){
+                return null;
+            }
+           Figure s = field.getFigure(r, c);
+           if (s == figure){
+               return Sign.MINE;
+           }else if (s == 0){
+               return Sign.EMPTY;
+           }
+           else {
+               return Sign.OPPONENT;
+           }
+        }
     }
 
     public Player getCurrentPlayer() {
@@ -32,7 +70,7 @@ public class Game {
             throw new IllegalStateException("Игра уже закончена");
         }
         Player player = getCurrentPlayer();
-        Position[] path = player.getStrategy().makeTurn(field, new Figure(player.getColor()));
+        Position[] path = player.getStrategy().makeTurn(new FieldWrapper(field), player.getColor()), new Figure(player.getColor()));
         if (path == null) {
             return null;
         }
